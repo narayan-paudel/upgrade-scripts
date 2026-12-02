@@ -11,9 +11,10 @@ from transit_time_dependence_plots import (extract_channel,extract_fit_params)
 from refit_bad_tt_fits import merge_bins_reduceat
 from mdom_transit_time_constants import C_msu, C_desy,mean_tt_desy,mean_tt_msu
 
-from transit_time_file_paths import (mdom_tt_dir,
+from transit_time_file_paths import (geometry_files,mdom_tt_dir,
                                      run_picks_json,refit_json,
                                      empty_meas_json,transit_time_file,
+                                     desy_comb_json,transit_time_file_single_pick,
                                      bad_data_json)
 import json
 
@@ -182,9 +183,9 @@ def rewrite_json_unique_tt(transit_time_file,mdom_tt_dir ,run_picks_file,need_re
         channels_list = [f"channel_{i}" for i in range(0,24)]
         pmt_dict_ordered = {channel: pmt_dict.get(channel, []) for channel in channels_list}                
         mdom_dict[mdom] = {"icm_id": icm_id, "transit_times": pmt_dict_ordered}
-    with open('/Users/epaudel/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_single_pick.json', 'w') as f:
+    with open(transit_time_file_single_pick, 'w') as f:
         json.dump(mdom_dict, f, indent=4)
-    print(f"Transit time dict saved to /Users/epaudel/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_single_pick.json")      
+    print(f"Transit time dict saved to {transit_time_file_single_pick}")      
 
 
 

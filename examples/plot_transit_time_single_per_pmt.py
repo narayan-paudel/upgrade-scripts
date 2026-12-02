@@ -17,6 +17,16 @@ from transit_time_fit_functions import gaussian
 
 from transit_time_file_paths import desy_comb_json
 
+from mdom_transit_time_constants import C_msu, C_desy,mean_tt_desy,mean_tt_msu
+
+from transit_time_file_paths import (bad_data_json)
+
+
+from transit_time_file_paths import (geometry_files,mdom_tt_dir,
+                                     run_picks_json,refit_json,
+                                     empty_meas_json,transit_time_file,
+                                     transit_time_file_gaussian_refit)
+
 import json
 
 from pathlib import Path
@@ -240,17 +250,8 @@ def plot_rse_histogram(rse_msu, rse_desy, plot_name,bins=200,xlim=[-10,4*10**5],
 
 
 def main() -> None:
-    C_msu = 23.9 #ns
-    C_desy = 25.5 #ns
-    upgrade_commissioning_scripts = home+"/research_ua/icecube/software/upgrade_commissioning_scripts/"
-    geometry_files = sorted(glob.glob(upgrade_commissioning_scripts+"/geometry/string_*geometry*.json"))
-    mdom_tt_dir = home+"/research_ua/icecube/upgrade/timing_calibration/data/mdom_transit/"
     plotFolder: str = home+"/research_ua/icecube/Upgrade/timing_calibration/plots/mdom_transit"
-    run_picks_json = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mDOM_tt_run_picks.json"
-    refit_json = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_tt_needing_refit.json"
-    empty_meas_json = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mDOM_tt_empty_meas.json"
     
-# /Users/epaudel/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_tt_with_mixed_zero_bins.json
     transit_time_file = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time.json"
     transit_times_single_per_pmt_file = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_single_pick.json"
     # transit_times = extract_json(transit_time_file,obj_key="mu",filter_non_zero=False)
@@ -280,7 +281,8 @@ def main() -> None:
     transit_times_spread_single_per_pmt_msu = extract_json_site(transit_times_single_per_pmt_file,site_str="_M",obj_key="c",filter_non_zero=False)
     transit_times_spread_single_per_pmt_desy = extract_json_site(transit_times_single_per_pmt_file,site_str="_D",obj_key="c",filter_non_zero=False)
 
-    plot_transit_time_spread_histogram(transit_times_spread_single_per_pmt_msu, transit_times_spread_single_per_pmt_desy,plotFolder+"/transit_time_spread_histogram_final",bins=np.linspace(0,8,33),xlim=[0,8],no_component=None)
+    plot_transit_time_spread_histogram(transit_times_spread_single_per_pmt_msu, transit_times_spread_single_per_pmt_desy,plotFolder+"/transit_time_spread_histogram_final",bins=np.linspace(0,8,33),xlim=[0,8],no_component=True)
+    plot_transit_time_spread_histogram(transit_times_spread_single_per_pmt_msu, transit_times_spread_single_per_pmt_desy,plotFolder+"/transit_time_spread_histogram_final_components",bins=np.linspace(0,8,33),xlim=[0,8],no_component=None)
     ###############################
     ###############################
     ##########after addressing bad fits#########################

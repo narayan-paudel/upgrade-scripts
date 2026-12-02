@@ -15,10 +15,15 @@ from transit_time_dependence_plots import (extract_json, extract_json_tts_filter
 from refit_bad_tt_fits import merge_bins_reduceat
 from transit_time_fit_functions import gaussian
 
+from mdom_transit_time_constants import C_msu, C_desy,mean_tt_desy,mean_tt_msu
+
+from transit_time_file_paths import (bad_data_json)
+
 
 from transit_time_file_paths import (geometry_files,mdom_tt_dir,
                                      run_picks_json,refit_json,
-                                     empty_meas_json,transit_time_file)
+                                     empty_meas_json,transit_time_file,
+                                     transit_time_file_gaussian_refit)
 
 import json
 
@@ -121,9 +126,9 @@ def plot_transit_time_histogram(transit_times_msu, transit_times_desy, plot_name
     ax.set_ylabel(r"count", fontsize=22)
     ax.set_yscale('log')
     if no_component is None:
-        ax.text(0.95, 0.95, fr"MSU tt: {np.mean(transit_times_msu):.0f}"+r"$\pm$" + fr" {np.std(transit_times_msu):.0f}  ns", transform=ax.transAxes, ha='right', va='top')
-        ax.text(0.95, 0.85, fr"DESY tt: {np.mean(transit_times_desy):.0f}"+r"$\pm$" + fr" {np.std(transit_times_desy):.0f}  ns", transform=ax.transAxes, ha='right', va='top')
-    ax.text(0.95, 0.75, fr"Combined tt: {np.mean(transit_times_msu+transit_times_desy):.0f}"+r"$\pm$" + fr" {np.std(transit_times_msu+transit_times_desy):.0f}  ns", transform=ax.transAxes, ha='right', va='top')
+        ax.text(0.95, 0.95, fr"MSU tt: {np.mean(transit_times_msu):.3f}"+r"$\pm$" + fr" {np.std(transit_times_msu):.3f}  ns", transform=ax.transAxes, ha='right', va='top')
+        ax.text(0.95, 0.85, fr"DESY tt: {np.mean(transit_times_desy):.3f}"+r"$\pm$" + fr" {np.std(transit_times_desy):.3f}  ns", transform=ax.transAxes, ha='right', va='top')
+    ax.text(0.95, 0.75, fr"Combined tt: {np.mean(transit_times_msu+transit_times_desy):.3f}"+r"$\pm$" + fr" {np.std(transit_times_msu+transit_times_desy):.3f}  ns", transform=ax.transAxes, ha='right', va='top')
     ax.grid(True,alpha=0.6)
     ax.set_xlim(xlim[0],xlim[1])
     ax.legend(fontsize=12,ncols=1)
@@ -144,9 +149,9 @@ def plot_transit_time_spread_histogram(transit_times_spread_msu, transit_times_s
     ax.set_ylabel(r"count", fontsize=22)
     ax.set_yscale('log')
     if no_component is None:
-        ax.text(0.95, 0.95, fr"MSU tts: {np.mean(transit_times_spread_msu):.1f}"+r"$\pm$" + fr" {np.std(transit_times_spread_msu):.1f}  ns", transform=ax.transAxes, ha='right', va='top')
-        ax.text(0.95, 0.85, fr"DESY tts: {np.mean(transit_times_spread_desy):.1f}"+r"$\pm$" + fr" {np.std(transit_times_spread_desy):.1f}  ns", transform=ax.transAxes, ha='right', va='top')
-    ax.text(0.95, 0.75, fr"Combined tts: {np.mean(transit_times_spread_msu+transit_times_spread_desy):.1f}"+r"$\pm$" + fr" {np.std(transit_times_spread_msu+transit_times_spread_desy):.1f}  ns", transform=ax.transAxes, ha='right', va='top')
+        ax.text(0.95, 0.95, fr"MSU tts: {np.mean(transit_times_spread_msu):.3f}"+r"$\pm$" + fr" {np.std(transit_times_spread_msu):.3f}  ns", transform=ax.transAxes, ha='right', va='top')
+        ax.text(0.95, 0.85, fr"DESY tts: {np.mean(transit_times_spread_desy):.3f}"+r"$\pm$" + fr" {np.std(transit_times_spread_desy):.3f}  ns", transform=ax.transAxes, ha='right', va='top')
+    ax.text(0.95, 0.75, fr"Combined tts: {np.mean(transit_times_spread_msu+transit_times_spread_desy):.3f}"+r"$\pm$" + fr" {np.std(transit_times_spread_msu+transit_times_spread_desy):.3f}  ns", transform=ax.transAxes, ha='right', va='top')
     ax.grid(True,alpha=0.6)
     ax.set_xlim(xlim[0],xlim[1])
     ax.legend(fontsize=12,ncols=1)
@@ -172,8 +177,8 @@ def plot_rse_histogram(rse_msu, rse_desy, plot_name,bins=200,xlim=[45,65],no_com
     ax.set_yscale('log')
     ax.set_xscale('log')
     if no_component is None:
-        ax.text(0.95, 0.95, fr"MSU RSS: {np.mean(rse_msu):.0f}"+r"$\pm$" + fr" {np.std(rse_msu):.0f}  ns", transform=ax.transAxes, ha='right', va='top')
-        ax.text(0.95, 0.85, fr"DESY RSS: {np.mean(rse_desy):.0f}"+r"$\pm$" + fr" {np.std(rse_desy):.0f}  ns", transform=ax.transAxes, ha='right', va='top')
+        ax.text(0.95, 0.95, fr"MSU RSS: {np.mean(rse_msu):.3f}"+r"$\pm$" + fr" {np.std(rse_msu):.3f}  ns", transform=ax.transAxes, ha='right', va='top')
+        ax.text(0.95, 0.85, fr"DESY RSS: {np.mean(rse_desy):.3f}"+r"$\pm$" + fr" {np.std(rse_desy):.3f}  ns", transform=ax.transAxes, ha='right', va='top')
     # ax.text(0.95, 0.75, fr"Combined RSS: {np.mean(rse_msu+rse_desy):.0f}"+r"$\pm$" + fr" {np.std(rse_msu+rse_desy):.0f}  ns", transform=ax.transAxes, ha='right', va='top')
     ax.grid(True,alpha=0.6)
     # ax.set_xlim(xlim[0],xlim[1])
@@ -185,11 +190,11 @@ def plot_rse_histogram(rse_msu, rse_desy, plot_name,bins=200,xlim=[45,65],no_com
 
 
 def main() -> None:
-    C_msu = 23.9 #ns
-    C_desy = 25.5 #ns
+    # C_msu = 23.9 #ns
+    # C_desy = 25.5 #ns
     plotFolder: str = home+"/research_ua/icecube/Upgrade/timing_calibration/plots/mdom_transit"
-    transit_times_single_per_pmt_file = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_single_pick.json"
-    transit_times_single_gaussian_file = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_gaussian_refit.json"
+    # transit_times_single_per_pmt_file = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_single_pick.json"
+    transit_times_single_gaussian_file = transit_time_file_gaussian_refit
     # transit_times = extract_json(transit_time_file,obj_key="mu",filter_non_zero=False)
     # transit_times_single_per_pmt = extract_json_unique_tt(transit_time_file,run_picks_json,refit_json,empty_meas_json,obj_key="mu",filter_non_zero=True)
     transit_times_single_per_pmt_msu = extract_json_site(transit_times_single_gaussian_file,site_str="_M",obj_key="b",filter_non_zero=False)

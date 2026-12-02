@@ -20,6 +20,15 @@ plt.rcParams["font.family"] = "serif"
 plt.rcParams["mathtext.fontset"] = "dejavuserif"
 plt.rcParams.update({'font.size': 10})
 
+from mdom_transit_time_constants import C_msu, C_desy,mean_tt_desy,mean_tt_msu
+
+from transit_time_file_paths import (bad_data_json)
+
+
+from transit_time_file_paths import (geometry_files,mdom_tt_dir,
+                                     run_picks_json,refit_json,
+                                     empty_meas_json,transit_time_file,
+                                     transit_time_file_gaussian_refit)
 
 
 
@@ -341,6 +350,36 @@ def prod_id_to_icm_id(prod_id):
         print(f"more than one icm id found for prod id {prod_id} {icm_id_list}")
     return icm_id_list[0]
 
+def icm_id_to_prod_id(icm_id):
+    '''
+    production id
+    '''
+    prod_id_list = []
+    for ifile in geometry_files:
+        with open(ifile, 'r') as f:
+            data = json.load(f)
+        for idev in data[0]["devices"]:
+            if idev["icm_id"] == icm_id:
+                prod_id_list.append(idev["production_id"])
+    if len(prod_id_list)>1:
+        print(f"more than one prod id found for icm id {icm_id} {prod_id_list}")
+    return prod_id_list[0]
+
+def get_icm_id_from_pos(string,position):
+    '''
+    production id
+    '''
+    icm_id_list = []
+    for ifile in geometry_files:
+        with open(ifile, 'r') as f:
+            data = json.load(f)
+        for idev in data[0]["devices"]:
+            if int(data[0]["id"]) == int(string) and int(idev["position"]) == int(position):
+                icm_id_list.append(idev["icm_id"])
+    if len(icm_id_list)>1:
+        print(f"more than one icm id found for string {string} position {position}")
+    return icm_id_list[0]
+
 def get_string_number(prod_id):
     string_list = []
     for ifile in geometry_files:
@@ -392,9 +431,9 @@ def extract_transit_time(mdom_list):
 
 def get_transit_time_dict(mdom_list):
     mdom_dict = extract_transit_time(mdom_list)
-    with open('/Users/epaudel/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time.json', 'w') as f:
+    with open(transit_time_file, 'w') as f:
         json.dump(mdom_dict, f, indent=4)
-    print(f"Transit time dict saved to /Users/epaudel/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time.json")
+    print(f"Transit time dict saved to {transit_time_file}")
 
 
 def get_mdom_production_id(mdom_path_name):

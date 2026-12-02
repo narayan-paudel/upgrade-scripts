@@ -49,7 +49,6 @@ def get_device_list(string,device,geometry_files):
 upgrade_commissioning_scripts = home+"/research_ua/icecube/software/upgrade_commissioning_scripts/"
 
 geometry_files = sorted(glob.glob(upgrade_commissioning_scripts+"/geometry/string_*geometry*.json"))
-deployed_device_list = 
 deployed_device_list = (get_device_list("87","mDOM",geometry_files)+
 get_device_list("88","mDOM",geometry_files) + 
 get_device_list("89","mDOM",geometry_files) + 

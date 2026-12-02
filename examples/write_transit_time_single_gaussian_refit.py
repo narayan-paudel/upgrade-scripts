@@ -21,6 +21,7 @@ from transit_time_file_paths import (geometry_files,mdom_tt_dir,
                                      run_picks_json,refit_json,
                                      empty_meas_json,transit_time_file,
                                      desy_comb_json,transit_time_file_single_pick,
+                                     transit_time_file_gaussian_refit,
                                      bad_data_json)
 
 import json
@@ -200,9 +201,9 @@ def rewrite_json_unique_gaussian_refit_tt(transit_time_file,mdom_tt_dir,desy_com
         channels_list = [f"channel_{i}" for i in range(0,24)]
         pmt_dict_ordered = {channel: pmt_dict.get(channel, []) for channel in channels_list}                
         mdom_dict[mdom] = {"icm_id": icm_id, "transit_times": pmt_dict_ordered}
-    with open('/Users/epaudel/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_gaussian_refit.json', 'w') as f:
+    with open(transit_time_file_gaussian_refit, 'w') as f:
         json.dump(mdom_dict, f, indent=4)
-    print(f"Transit time dict saved to /Users/epaudel/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_gaussian_refit.json")
+    print(f"Transit time dict saved to {transit_time_file_gaussian_refit}")
 
 
 def main() -> None:
@@ -217,7 +218,7 @@ def main() -> None:
 
     # transit_time_file = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time.json"
     transit_times = extract_json(transit_time_file,obj_key="mu",filter_non_zero=False)
-    transit_times_single_per_pmt_file = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/mdom_transit_time_single_pick.json"
+    transit_times_single_per_pmt_file = home+"/research_ua/icecube/upgrade/timing_calibration/scripts/json_data/mdom_transit_time_single_pick.json"
     # rewrite_json_unique_tt(transit_time_file, mdom_tt_dir, run_picks_json, refit_json, empty_meas_json, filter_non_zero=False, check_outliers=[40,60])
     rewrite_json_unique_gaussian_refit_tt(transit_times_single_per_pmt_file, mdom_tt_dir, desy_comb_json,bad_data_json)
 
